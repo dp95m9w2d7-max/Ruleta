@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruleta · Verdadero / Falso · Cuenta regresiva</title>
+    <!-- Fuente Poppins para interfaz bonita -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (íconos) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a2639 0%, #2c3e50 100%);
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .contenedor-ruleta {
+            max-width: 750px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            padding: 30px 25px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* ----- CRONÓMETRO / CUENTA REGRESIVA (ARRIBA DE LA RULETA) ----- */
+        .crono-superior {
+            background: radial-gradient(circle at 20% 30%, #0f172a, #020617);
+            padding: 30px 20px;
+            border-radius: 80px 80px 40px 40px;
+            margin-bottom: 30px;
+            box-shadow: inset 0 -5px 0 rgba(0,0,0,0.3), inset 0 8px 12px rgba(255,255,255,0.1);
+            border-bottom: 2px solid #fbbf24;
+            text-align: center;
+        }
+
+        .etiqueta-cronometro {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            color: #e2e8f0;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .etiqueta-cronometro i {
+            color: #facc15;
+            text-shadow: 0 0 8px #f59e0b;
+            font-size: 1.7rem;
+        }
+
+        #display-cuenta {
+            font-size: 4.2rem;
+            font-weight: 700;
+            line-height: 1.1;
+            color: white;
+            text-shadow: 0 0 20px #10b981, 0 0 40px #059669;
+            background: #0a0f1c;
+            padding: 10px 15px;
+            border-radius: 60px;
+            margin-top: 10px;
+            letter-spacing: 8px;
+            font-feature-settings: "tnum";
+            border: 1px solid #34d399;
+            box-shadow: 0 0 25px #10b98166;
+            display: inline-block;
+            min-width: 240px;
+        }
+
+        .mensaje-estado {
+            color: #cbd5e1;
+            font-size: 1rem;
+            margin-top: 8px;
+            font-weight: 500;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .mensaje-estado i {
+            color: #94a3b8;
+        }
+
+        /* ----- RULETA DE LA FORTUNA (estilo circular) ----- */
+        .wheel-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            width: 100%;
+            height: auto;
+            max-width: 500px;
+            border-radius: 50%;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.7), 0 0 0 5px rgba(255,255,255,0.05);
+            transition: box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        canvas:active {
+            transform: scale(0.98);
+        }
+
+        .btn-girar {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border: none;
+            border-radius: 50px;
+            padding: 18px 45px;
+            margin-top: 30px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            box-shadow: 0 12px 0 #92400e, 0 15px 30px black;
+            transition: all 0.07s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            border: 1px solid #ffd966;
+            cursor: pointer;
+            letter-spacing: 5px;
+        }
+
+        .btn-girar i {
+            font-size: 2.2rem;
+            filter: drop-shadow(2px 6px 2px rgba(0,0,0,0.4));
+        }
+
+        .btn-girar:hover {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            box-shadow: 0 8px 0 #b45309, 0 18px 35px black;
+            transform: translateY(4px);
+        }
+
+        .btn-girar:disabled {
+            opacity: 0.5;
+            transform: translateY(8px);
+            box-shadow: 0 4px 0 #78350f, 0 15px 30px black;
+            cursor: not-allowed;
+        }
+
+        .resultado-info {
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 14px 20px;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-left: 8px solid #fbbf24;
+            backdrop-filter: blur(5px);
+            text-align: center;
+            word-break: break-word;
+        }
+
+        .fa-regular, .fas, .far {
+            pointer-events: none;
+        }
+
+        /* colores del segmento */
+        .text-shadow {
+            text-shadow: 2px 2px 2px #00000080;
+        }
+
+        @media (max-width: 550px) {
+            #display-cuenta {
+                font-size: 2.8rem;
+                min-width: 180px;
+            }
+            .btn-girar {
+                font-size: 1.5rem;
+                padding: 15px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor-ruleta">
+        <!-- ⏳ CUENTA REGRESIVA ARRIBA DE LA RULETA (destacada) -->
+        <div class="crono-superior">
+            <div class="etiqueta-cronometro">
+                <i class="fas fa-hourglass-half"></i>
+                <span>TIEMPO RESTANTE</span>
+                <i class="fas fa-hourglass-end"></i>
+            </div>
+            <div id="display-cuenta">00:00</div>
+            <div class="mensaje-estado">
+                <i class="fas fa-spinner"></i>
+                <span id="texto-estado">Gira la ruleta para comenzar</span>
+            </div>
+        </div>
+
+        <!-- 🎡 RULETA INTERACTIVA -->
+        <div class="wheel-container">
+            <canvas id="ruletaCanvas" width="500" height="500"></canvas>
+            <button id="girarBtn" class="btn-girar">
+                <i class="fas fa-arrow-rotate-right"></i> GIRAR
+            </button>
+        </div>
+
+        <!-- 📌 Último resultado -->
+        <div id="resultadoTexto" class="resultado-info">
+            <i class="fas fa-circle-info"></i> Esperando giro...
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // ---------- CONFIGURACIÓN DE SEGMENTOS (tal cual lo pides) ----------
+            const SEGMENTS = [
+                { label: "Falso",   seconds: 5,  verdadero: false },
+                { label: "Verdadero", seconds: 30, verdadero: true },
+                { label: "Falso",   seconds: 10, verdadero: false },
+                { label: "Verdadero", seconds: 5, verdadero: true },
+                { label: "Falso",   seconds: 30, verdadero: false },
+                { label: "Verdadero", seconds: 10, verdadero: true }
+            ];
+
+            // Colores armónicos: rojo/rosa para Falso, verde/azul para Verdadero (bonito y distinguible)
+            const COLORES = [
+                "#e11d48", // Falso 5s (rojo intenso)
+                "#0d9488", // Verdadero 30s (verde petróleo)
+                "#f43f5e", // Falso 10s (rosa fuerte)
+                "#10b981", // Verdadero 5s (esmeralda)
+                "#b91c1c", // Falso 30s (rojo oscuro)
+                "#0284c7"  // Verdadero 10s (azul océano)
+            ];
+
+            // ---------- VARIABLES DE ESTADO ----------
+            let anguloActual = 0;          // rotación continua del canvas (radianes)
+            let girando = false;
+            let animationFrame = null;
+            let intervaloCuenta = null;    // intervalo del cronómetro
+            let tiempoRestante = 0;        // en segundos
+            let segmentoActivo = null;     // segmento sobre el que cayó la ruleta
+            let ultimoIndice = -1;
+
+            // Elementos del DOM
+            const canvas = document.getElementById('ruletaCanvas');
+            const ctx = canvas.getContext('2d');
+            const girarBtn = document.getElementById('girarBtn');
+            const displayCuenta = document.getElementById('display-cuenta');
+            const textoEstado = document.getElementById('texto-estado');
+            const resultadoDiv = document.getElementById('resultadoTexto');
+
+            // ---------- DIBUJAR RULETA (con texto invertido para legibilidad) ----------
+            function drawWheel(angulo = anguloActual) {
+                const ancho = canvas.width;
+                const alto = canvas.height;
+                const centroX = ancho / 2;
+                const centroY = alto / 2;
+                const radio = Math.min(ancho, alto) * 0.42; // un poco más de margen
+
+                ctx.clearRect(0, 0, ancho, alto);
+
+                // Fondo con sutiles destellos (ruleta con anillo exterior)
+                ctx.shadowBlur = 18;
+                ctx.shadowColor = "black";
+
+                const numSeg = SEGMENTS.length;
+                const anguloPorSeg = (Math.PI * 2) / numSeg;
+
+                for (let i = 0; i < numSeg; i++) {
+                    const inicio = i * anguloPorSeg + angulo;
+                    const fin = inicio + anguloPorSeg;
+
+                    // Dibujar segmento
+                    ctx.beginPath();
+                    ctx.moveTo(centroX, centroY);
+                    ctx.arc(centroX, centroY, radio, inicio, fin);
+                    ctx.closePath();
+
+                    // Color de relleno
+                    ctx.fillStyle = COLORES[i % COLORES.length];
+                    ctx.shadowOffsetX = 4;
+                    ctx.shadowOffsetY = 4;
+                    ctx.fill();
+
+                    // Borde blanco sutil
+                    ctx.shadowBlur = 6;
+                    ctx.strokeStyle = "rgba(255,255,240,0.5)";
+                    ctx.lineWidth = 1.8;
+                    ctx.stroke();
+
+                    // --- TEXTO (rotado para que no quede invertido) ---
+                    ctx.save();
+                    ctx.translate(centroX, centroY);
+                    ctx.rotate(inicio + anguloPorSeg / 2); // ángulo medio del segmento
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.font = "bold 16px 'Poppins', sans-serif";
+                    ctx.shadowBlur = 6;
+                    ctx.shadowColor = "#000000";
+                    ctx.fillStyle = "#ffffff";
+                    ctx.shadowOffsetX = 2;
+                    ctx.shadowOffsetY = 2;
+
+                    // Distancia del texto al centro
+                    const textoRadio = radio * 0.65;
+                    const xTexto = textoRadio * 0.9;  // ajuste horizontal
+
+                    // Etiqueta corta: "F" o "V" + segundos (para que entre bien)
+                    let etiqueta = SEGMENTS[i].label === "Verdadero" ? "V" : "F";
+                    etiqueta += " " + SEGMENTS[i].seconds + "s";
+
+                    // Pequeño fondo para legibilidad
+                    ctx.fillStyle = "#000000b0";
+                    ctx.fillRect(xTexto - 26, -14, 52, 28);
+                    ctx.fillStyle = "#fff";
+                    ctx.font = "bold 15px 'Poppins', sans-serif";
+                    ctx.fillText(etiqueta, xTexto, 0);
+                    ctx.restore();
+                }
+
+                // Círculo central
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.arc(centroX, centroY, 22, 0, 2 * Math.PI);
+                ctx.fillStyle = "#0f172a";
+                ctx.shadowColor = "#000";
+                ctx.fill();
+                ctx.strokeStyle = "#fbbf24";
+                ctx.lineWidth = 4;
+                ctx.shadowBlur = 12;
+                ctx.stroke();
+
+                // flecha indicadora fija (parte superior)
+                ctx.font = "38px 'Font Awesome 6 Free', 'Font Awesome 6 Solid', 'FontAwesome'";
+                ctx.fillStyle = "#fde047";
+                ctx.shadowBlur = 16;
+                ctx.shadowColor = "#eab308";
+                ctx.fillText("\uf0dd", centroX - 20, 32);  // flecha hacia abajo
+            }
+
+            // ---------- ACTUALIZAR CRONÓMETRO (cuenta regresiva) ----------
+            function actualizarDisplayTiempo() {
+                const mins = Math.floor(tiempoRestante / 60);
+                const segs = tiempoRestante % 60;
+                displayCuenta.textContent = `${mins.toString().padStart(2, '0')}:${segs.toString().padStart(2, '0')}`;
+            }
+
+            function detenerCuentaRegresiva() {
+                if (intervaloCuenta) {
+                    clearInterval(intervaloCuenta);
+                    intervaloCuenta = null;
+                }
+            }
+
+            function iniciarCuentaRegresiva(segundos, segmento) {
+                detenerCuentaRegresiva(); // siempre limpiar anterior
+
+                if (segundos <= 0) {
+                    tiempoRestante = 0;
+                    actualizarDisplayTiempo();
+                    textoEstado.innerHTML = `⏹️ Tiempo finalizado · ${segmento.label} (${segmento.seconds}s)`;
+                    return;
+                }
+
+                tiempoRestante = segundos;
+                actualizarDisplayTiempo();
+
+                // Mensaje estado superior
+                const icono = segmento.verdadero ? '✅' : '❌';
+                textoEstado.innerHTML = `${icono} ${segmento.label} · cuenta atrás ${segmento.seconds}s`;
+
+                intervaloCuenta = setInterval(() => {
+                    if (tiempoRestante > 0) {
+                        tiempoRestante--;
+                        actualizarDisplayTiempo();
+                    }
+
+                    if (tiempoRestante <= 0) {
+                        detenerCuentaRegresiva();
+                        displayCuenta.textContent = `00:00`;
+                        textoEstado.innerHTML = `🕛 Tiempo cumplido · ${segmento.label} (${segmento.seconds}s)`;
+                        // Efecto sonoro imaginario ;) sólo interfaz
+                    }
+                }, 1000);
+            }
+
+            // ---------- CUANDO LA RULETA TERMINA DE GIRAR (caer en un segmento) ----------
+            function procesarSegmento(anguloFinal) {
+                const numSeg = SEGMENTS.length;
+                const anguloPorSeg = (Math.PI * 2) / numSeg;
+
+                // Ajuste: nuestro índice 0 empieza en el ángulo 0 (derecha, pero con la flecha arriba)
+                // La flecha está en la parte superior (ángulo -PI/2). Calculamos el índice que está apuntando.
+                let anguloFlecha = -Math.PI / 2; // la flecha fija apunta hacia arriba? realmente dibujamos flecha en Y=32, pero asumimos dirección superior (270°)
+                // El segmento que contiene a ese ángulo (mod 2pi)
+                let offset = (anguloFinal + Math.PI * 2) % (Math.PI * 2);
+                let anguloSegmento = (anguloFlecha - offset + Math.PI * 2) % (Math.PI * 2);
+                let indice = Math.floor(anguloSegmento / anguloPorSeg) % numSeg;
+
+                // Asegurar índice positivo
+                indice = (indice + numSeg) % numSeg;
+                
+                const segmentoElegido = SEGMENTS[indice];
+                segmentoActivo = segmentoElegido;
+                ultimoIndice = indice;
+
+                // Mostrar resultado en panel inferior
+                const tipo = segmentoElegido.verdadero ? '✅ Verdadero' : '❌ Falso';
+                resultadoDiv.innerHTML = `<i class="fas fa-bullseye"></i> Cayo: ${tipo} · ${segmentoElegido.seconds} segundos`;
+
+                // ¡¡INICIAR CRONÓMETRO (cuenta regresiva) CON LOS SEGUNDOS DEL SEGMENTO!!
+                iniciarCuentaRegresiva(segmentoElegido.seconds, segmentoElegido);
+            }
+
+            // ---------- ANIMACIÓN DE GIRO (física simple) ----------
+            function girarRuleta() {
+                if (girando) return;
+
+                // Deshabilitar botón mientras gira
+                girando = true;
+                girarBtn.disabled = true;
+
+                const velocidadInicial = 35 + Math.random() * 20; // radianes por "paso"
+                let velocidad = velocidadInicial;
+                const decel = 0.985; // factor de desaceleración
+                let pasos = 0;
+
+                function step() {
+                    if (!girando) return;
+
+                    if (velocidad > 0.004) {
+                        anguloActual = (anguloActual + velocidad) % (Math.PI * 2);
+                        drawWheel(anguloActual);
+                        velocidad *= decel;
+                        pasos++;
+                        animationFrame = requestAnimationFrame(step);
+                    } else {
+                        // Giro terminado
+                        anguloActual = (anguloActual + velocidad) % (Math.PI * 2);
+                        drawWheel(anguloActual);
+                        girando = false;
+                        girarBtn.disabled = false;
+                        animationFrame = null;
+
+                        // Determinar el segmento donde cayó (ángulo final)
+                        procesarSegmento(anguloActual);
+                    }
+                }
+
+                // resetear cuenta si estaba corriendo? Lo manejamos en iniciarCuentaRegresiva
+                // Pero limpiamos antes de que caiga.
+                detenerCuentaRegresiva();
+                textoEstado.innerHTML = '🔄 Girando ruleta...';
+                displayCuenta.textContent = '00:00'; // limpiar hasta que caiga
+
+                step();
+            }
+
+            // ---------- RESET O INICIALIZACIÓN ----------
+            function inicializar() {
+                // Ángulo inicial: de modo que los segmentos se vean centrados
+                anguloActual = 0.35; // valor estético
+                drawWheel(anguloActual);
+                detenerCuentaRegresiva();
+                tiempoRestante = 0;
+                displayCuenta.textContent = '00:00';
+                textoEstado.innerHTML = '✨ Gira la ruleta para empezar';
+                resultadoDiv.innerHTML = `<i class="fas fa-circle-info"></i> Esperando giro...`;
+                girarBtn.disabled = false;
+                girando = false;
+                if (animationFrame) {
+                    cancelAnimationFrame(animationFrame);
+                    animationFrame = null;
+                }
+                segmentoActivo = null;
+            }
+
+            // ---------- EVENTOS ----------
+            girarBtn.addEventListener('click', girarRuleta);
+
+            // Por si quieres girar tocando el canvas también (bonito)
+            canvas.addEventListener('click', function(e) {
+                if (!girando) {
+                    girarRuleta();
+                }
+            });
+
+            // Inicializar todo
+            inicializar();
+
+            // Ajustar si cambia tamaño (canvas fijo 500x500, funciona bien)
+        })();
+    </script>
+
+    <!-- Font Awesome para flecha del indicador manual en canvas, pero ya incluido -->
+</body>
+</html>
